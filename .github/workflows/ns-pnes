@@ -8,7 +8,7 @@ on:
 
 jobs:
 
-  build-switch-release:
+  build-switch-pnes:
     runs-on: ubuntu-24.04
     container: devkitpro/devkita64:latest
     defaults:
