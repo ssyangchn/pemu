@@ -3,6 +3,7 @@
 //
 
 #include "pemu.h"
+#include "ui_translation.h"
 
 UiHelp::UiHelp(UiMain *ui) : SkinnedRectangle(ui, {"MAIN", "HELP"}) {
     int button1, button2;
@@ -10,27 +11,19 @@ UiHelp::UiHelp(UiMain *ui) : SkinnedRectangle(ui, {"MAIN", "HELP"}) {
 
     // navigation
     float pos = addItem(true, font, {ui->getSkin()->getButton(100)},
-                        "NAVIGATION", {4, getSize().y / 2});
+                        translateUiText("NAVIGATION"), {4, getSize().y / 2});
     // run
     button1 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_A)->getInteger();
     pos = addItem(true, font, {ui->getSkin()->getButton(button1)},
-                  "RUN", {pos + 12, getSize().y / 2});
+                  translateUiText("RUN"), {pos + 12, getSize().y / 2});
     // favorite
     button1 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_X)->getInteger();
     if (ui->getSize().x > 640) {
         pos = addItem(true, font, {ui->getSkin()->getButton(button1)},
-                      "ADD / REMOVE FAVORITE", {pos + 12, getSize().y / 2});
+                      translateUiText("ADD / REMOVE FAVORITE"), {pos + 12, getSize().y / 2});
     } else {
         pos = addItem(true, font, {ui->getSkin()->getButton(button1)},
-                      "FAVORITE", {pos + 12, getSize().y / 2});
-    }
-
-    if (ui->getSize().x > 640) {
-        button1 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_SELECT)->getInteger();
-        button2 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_START)->getInteger();
-        pos = addItem(true, font,
-                      {ui->getSkin()->getButton(button1), ui->getSkin()->getButton(button2)},
-                      "SCROLL SYNOPSIS", {pos + 12, getSize().y / 2});
+                      translateUiText("FAVORITE"), {pos + 12, getSize().y / 2});
     }
 
     if (ui->getSize().x > 640) {
@@ -40,18 +33,18 @@ UiHelp::UiHelp(UiMain *ui) : SkinnedRectangle(ui, {"MAIN", "HELP"}) {
             button2 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_RT)->getInteger();
             addItem(true, font,
                     {ui->getSkin()->getButton(button1), ui->getSkin()->getButton(button2)},
-                    "SWITCH SYSTEM", {pos + 12, getSize().y / 2});
+                    translateUiText("SWITCH SYSTEM"), {pos + 12, getSize().y / 2});
         }
     }
 
     // main menu
     button1 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_MENU1)->getInteger();
     pos = addItem(false, font, {ui->getSkin()->getButton(button1)},
-                  "MAIN MENU", {getSize().x - 4, getSize().y / 2});
+                  translateUiText("MAIN MENU"), {getSize().x - 4, getSize().y / 2});
 
     button1 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_MENU2)->getInteger();
     addItem(false, font, {ui->getSkin()->getButton(button1)},
-            "ROM MENU", {pos - 12, getSize().y / 2});
+            translateUiText("ROM MENU"), {pos - 12, getSize().y / 2});
 }
 
 float UiHelp::addItem(bool left, c2d::Font *font, const std::vector<Skin::Button *> &buttons,

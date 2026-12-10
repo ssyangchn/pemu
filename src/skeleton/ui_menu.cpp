@@ -4,6 +4,7 @@
 
 #include "pemu.h"
 #include "ui_menu.h"
+#include "ui_translation.h"
 
 using namespace c2d::config;
 
@@ -47,7 +48,7 @@ public:
         // reset
         setVisibility(Visibility::Visible);
         p_sprite->setVisibility(Visibility::Hidden);
-        p_name->setString(name);
+        p_name->setString(translateUiText(name));
         p_value->setVisibility(Visibility::Visible);
         setFillColor(Color::Transparent);
 
@@ -56,7 +57,7 @@ public:
             // custom options
             if (name == "STATES" || name == "QUIT") {
                 p_value->setVisibility(Visibility::Visible);
-                p_value->setString("GO");
+                p_value->setString(translateUiText("GO"));
                 return;
             }
             p_value->setVisibility(Visibility::Hidden);
@@ -91,7 +92,7 @@ public:
             }
         } else {
             p_value->setVisibility(Visibility::Visible);
-            p_value->setString(option->getString());
+            p_value->setString(translateUiText(option->getString()));
         }
     }
 
@@ -157,7 +158,7 @@ void UiMenu::load(bool isGame) {
         bool useZipName = ui->getConfig()->getOption(PEMUConfig::OptId::UI_SHOW_ZIP_NAMES)->getInteger();
         title->setString(useZipName ? Utility::removeExt(game.path) : game.name);
     } else {
-        title->setString("MAIN OPTIONS");
+        title->setString(translateUiText("MAIN OPTIONS"));
     }
 
     // set options items
@@ -293,7 +294,7 @@ bool UiMenu::onInput(c2d::Input::Player *players) {
             option->setArrayMoveNext();
         }
         if (!option->getComment().empty()) {
-            ui->getUiStatusBox()->show(option->getComment());
+            ui->getUiStatusBox()->show(translateUiText(option->getComment()));
         }
 
         switch (option->getId()) {
@@ -311,7 +312,9 @@ bool UiMenu::onInput(c2d::Input::Player *players) {
                 std::string name = Utility::toUpper(option->getName());
                 std::string value = Utility::toUpper(option->getString());
                 if (option->getComment().empty()) {
-                    ui->getUiStatusBox()->show("%s: %s", name.c_str(), value.c_str());
+                    name = translateUiText(name);
+                    value = translateUiText(value);
+                    ui->getUiStatusBox()->show("%s：%s", name.c_str(), value.c_str());
                 }
                 ui->getUiRomList()->updateRomList();
                 break;
@@ -332,19 +335,22 @@ bool UiMenu::onInput(c2d::Input::Player *players) {
                     float oh = gh * ui->getUiEmu()->getVideo()->getScale().y;
                     float ratio = std::max(ow / oh, oh / ow);
                     ui->getUiStatusBox()->show(
-                            "GAME: %ix%i - RATIO: %.2f | OUTPUT: %ix%i - RATIO: %.2f - SCALING: %.2fx%.2f",
+                            "游戏：%ix%i - 比例：%.2f | 输出：%ix%i - 比例：%.2f - 缩放：%.2fx%.2f",
                             (int) gw, (int) gh, gr, (int) ow, (int) oh, ratio,
                             ui->getUiEmu()->getVideo()->getScale().x, ui->getUiEmu()->getVideo()->getScale().y);
                 }
                 break;
             case PEMUConfig::OptId::EMU_SCALING_MODE:
                 if (option->getString() == "AUTO") {
-                    ui->getUiStatusBox()->show("TRY TO KEEP INTEGER SCALING IF ASPECT RATIO IS NOT TOO DIVERGENT");
+                    ui->getUiStatusBox()->show(translateUiText(
+                            "TRY TO KEEP INTEGER SCALING IF ASPECT RATIO IS NOT TOO DIVERGENT"));
                 } else if (option->getString() == "ASPECT") {
-                    ui->getUiStatusBox()->show("KEEP GAME ASPECT RATIO - SOME SHADERS MAY NOT RENDER CORRECTLY");
+                    ui->getUiStatusBox()->show(translateUiText(
+                            "KEEP GAME ASPECT RATIO - SOME SHADERS MAY NOT RENDER CORRECTLY"));
                 } else {
                     ui->getUiStatusBox()->show(
-                            "FORCE INTEGER SCALING - ASPECT RATIO MAY BE WRONG BUT SHADERS WILL RENDER CORRECTLY");
+                            translateUiText(
+                                    "FORCE INTEGER SCALING - ASPECT RATIO MAY BE WRONG BUT SHADERS WILL RENDER CORRECTLY"));
                 }
                 if (isEmuRunning) {
                     ui->getUiEmu()->getVideo()->updateScaling();
@@ -358,7 +364,7 @@ bool UiMenu::onInput(c2d::Input::Player *players) {
             case PEMUConfig::OptId::EMU_SHADER:
                 if (isEmuRunning) {
                     ui->getUiEmu()->getVideo()->setShader(option->getArrayIndex());
-                    ui->getUiStatusBox()->show(option->getString());
+                    ui->getUiStatusBox()->show(translateUiText(option->getString()));
                 }
                 break;
 #ifdef __VITA__
@@ -385,16 +391,17 @@ bool UiMenu::onInput(c2d::Input::Player *players) {
         auto option = lines.at(highlightIndex)->p_option;
         if (option && option->getFlags() == PEMUConfig::Flags::INPUT) {
             int new_key = 0;
-            int res = ui->getUiMessageBox()->show("NEW INPUT", "PRESS A BUTTON", "", "", &new_key, 9);
+            int res = ui->getUiMessageBox()->show(
+                    translateUiText("NEW INPUT"), translateUiText("PRESS A BUTTON"), "", "", &new_key, 9);
             if (res != MessageBox::TIMEOUT) {
                 needSave = true;
                 option->setInteger(new_key);
                 lines.at(highlightIndex)->refresh();
             }
-        } else if (lines.at(highlightIndex)->p_name->getString() == "STATES") {
+        } else if (menu_options.at(optionIndex + highlightIndex).name == "STATES") {
             setVisibility(Visibility::Hidden, true);
             ui->getUiStateMenu()->setVisibility(Visibility::Visible, true);
-        } else if (lines.at(highlightIndex)->p_name->getString() == "QUIT") {
+        } else if (menu_options.at(optionIndex + highlightIndex).name == "QUIT") {
             if (isEmuRunning) {
                 setVisibility(Visibility::Hidden, true);
                 ui->getUiEmu()->stop();

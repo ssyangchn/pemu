@@ -4,6 +4,7 @@
 #include <algorithm>
 #include "pemu.h"
 #include "ss_api.h"
+#include "ui_translation.h"
 
 using namespace c2d;
 using namespace c2d::config;
@@ -229,11 +230,7 @@ bool UIRomList::onInput(c2d::Input::Player *players) {
     }
 
     unsigned int buttons = players[0].buttons;
-    if (buttons & Input::Button::Select) {
-        pRomInfo->scrollSynopsis(-1);
-    } else if (buttons & Input::Button::Start) {
-        pRomInfo->scrollSynopsis(1);
-    } else if (buttons & Input::Button::Up) {
+    if (buttons & Input::Button::Up) {
         pListBox->up();
         pRomInfo->load();
         mTimerLoadInfoDone = 0;
@@ -269,13 +266,15 @@ bool UIRomList::onInput(c2d::Input::Player *players) {
         Game game = getSelection();
         if (game.id > 0 && !pRomList->gameListFav->exist(game.id)) {
             int res = pMain->getUiMessageBox()->show(
-                    "FAVORITES", "Add to favorites ?", "OK", "CANCEL");
+                    translateUiText("FAVORITES"), translateUiText("Add to favorites ?"),
+                    translateUiText("OK"), translateUiText("CANCEL"));
             if (res == MessageBox::LEFT) {
                 pRomList->addFav(game);
             }
         } else if (game.id > 0 && pRomList->gameListFav->exist(game.id)) {
             int res = pMain->getUiMessageBox()->show(
-                    "FAVORITES", "Remove from favorites ?", "OK", "CANCEL");
+                    translateUiText("FAVORITES"), translateUiText("Remove from favorites ?"),
+                    translateUiText("OK"), translateUiText("CANCEL"));
             if (res == MessageBox::LEFT) {
                 pRomList->removeFav(game);
                 if (pMain->getConfig()->get(PEMUConfig::OptId::UI_FILTER_FAVORITES)->getInteger()) {

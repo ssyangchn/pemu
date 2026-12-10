@@ -21,7 +21,8 @@ public:
 
     void hideText(c2d::Text *text);
 
-    void scrollSynopsis(int direction);
+    void onUpdate() override;
+    void updateSynopsisRows();
 
     bool loadVideo(const ss_api::Game &game);
 
@@ -40,6 +41,7 @@ public:
     std::vector<c2d::Text *> synopsisRows;
     std::vector<std::string> synopsisLines;
     size_t synopsisOffset = 0;
+    c2d::C2DClock synopsisScrollClock;
     //
     c2d::RectangleShape *previewBox = nullptr;
     //

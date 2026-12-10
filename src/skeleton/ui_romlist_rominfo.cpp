@@ -3,6 +3,7 @@
 //
 
 #include "pemu.h"
+#include "ui_translation.h"
 #include "cross2d/skeleton/sfml/Utf.hpp"
 #include <algorithm>
 #include <cmath>
@@ -164,17 +165,9 @@ void UIRomInfo::hideText(Text *text) {
     }
 }
 
-void UIRomInfo::scrollSynopsis(int direction) {
+void UIRomInfo::updateSynopsisRows() {
     if (synopsisRows.empty()) {
         return;
-    }
-
-    const size_t maxOffset = synopsisLines.size() > synopsisRows.size() ?
-                             synopsisLines.size() - synopsisRows.size() : 0;
-    if (direction < 0 && synopsisOffset > 0) {
-        synopsisOffset--;
-    } else if (direction > 0 && synopsisOffset < maxOffset) {
-        synopsisOffset++;
     }
 
     for (size_t i = 0; i < synopsisRows.size(); i++) {
@@ -186,6 +179,18 @@ void UIRomInfo::scrollSynopsis(int direction) {
             synopsisRows[i]->setVisibility(Visibility::Hidden);
         }
     }
+}
+
+void UIRomInfo::onUpdate() {
+    const size_t maxOffset = synopsisLines.size() > synopsisRows.size() ?
+                             synopsisLines.size() - synopsisRows.size() : 0;
+    if (isVisible() && maxOffset > 0 &&
+        synopsisScrollClock.getElapsedTime().asMilliseconds() >= 3000) {
+        synopsisOffset = synopsisOffset >= maxOffset ? 0 : synopsisOffset + 1;
+        updateSynopsisRows();
+        synopsisScrollClock.restart();
+    }
+    Rectangle::onUpdate();
 }
 
 bool UIRomInfo::loadVideo(const Game &game) {
@@ -252,7 +257,8 @@ void UIRomInfo::load(const Game &game) {
         hideText(filenameText);
         synopsisLines.clear();
         synopsisOffset = 0;
-        scrollSynopsis(0);
+        updateSynopsisRows();
+        synopsisScrollClock.restart();
 #if __MPV__
         mpvTexture->setVisibility(Visibility::Hidden, true);
         mpv->stop();
@@ -261,20 +267,22 @@ void UIRomInfo::load(const Game &game) {
         printf("UIRomInfo::load(%s)\n", game.name.c_str());
         // load title/preview texture
         loadTexture(game);
-        showText(systemText, "System: " + game.system.name);
-        showText(developerText, "Developer: " + game.developer.name);
-        showText(editorText, "Editor: " + game.editor.name);
-        showText(dateText, "Date: " + game.date);
-        showText(genreText, "Genre: " + game.genre.name);
-        showText(playersText, "Players: " + game.players);
-        showText(ratingText, "Rating: " + std::to_string(game.rating));
-        showText(cloneofText, "Clone Of: " + (game.cloneOf.empty() ? "NONE" : game.cloneOf));
-        showText(filenameText, "File: " + game.path);
+        showText(systemText, translateUiText("System: ") + game.system.name);
+        showText(developerText, translateUiText("Developer: ") + game.developer.name);
+        showText(editorText, translateUiText("Editor: ") + game.editor.name);
+        showText(dateText, translateUiText("Date: ") + game.date);
+        showText(genreText, translateUiText("Genre: ") + game.genre.name);
+        showText(playersText, translateUiText("Players: ") + game.players);
+        showText(ratingText, translateUiText("Rating: ") + std::to_string(game.rating));
+        showText(cloneofText, translateUiText("Clone Of: ") +
+                              (game.cloneOf.empty() ? std::string("无") : game.cloneOf));
+        showText(filenameText, translateUiText("File: ") + game.path);
         const auto synopsisText = main->getSkin()->getText({"MAIN", "ROM_SYNOPSIS", "TEXT"});
         synopsisLines = wrapSynopsis(game.synopsis, font, synoText->getCharacterSize(),
                                      synopsisText.rect.width, synoText->getScale().x);
         synopsisOffset = 0;
-        scrollSynopsis(0);
+        updateSynopsisRows();
+        synopsisScrollClock.restart();
     }
 }
 

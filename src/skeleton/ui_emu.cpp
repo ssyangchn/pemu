@@ -3,6 +3,7 @@
 //
 
 #include "pemu.h"
+#include "ui_translation.h"
 
 UiEmu::UiEmu(UiMain *u) : RectangleShape(u->getSize()) {
     printf("UiEmu()\n");
@@ -50,7 +51,8 @@ void UiEmu::addVideo(uint8_t **pixels, int *pitch,
 int UiEmu::load(const Game &game) {
     printf("UiEmu::load: name: %s, path: %s\n",
            game.path.c_str(), game.romsPath.c_str());
-    pMain->getUiStatusBox()->show("TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU...");
+    pMain->getUiStatusBox()->show(translateUiText(
+            "TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU..."));
     currentGame = game;
 
     // set fps text on top
