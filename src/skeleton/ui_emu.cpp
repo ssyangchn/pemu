@@ -53,7 +53,7 @@ int UiEmu::load(const Game &game) {
            game.path.c_str(), game.romsPath.c_str());
     std::string menuHint = translateUiText("TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU...");
     if (pMain->getConfig()->getName() == "PNES") {
-        menuHint = "同时按住➖和➕打开模拟器菜单";
+        menuHint = "同时按住-和+打开模拟器菜单";
     }
     pMain->getUiStatusBox()->show(menuHint);
     currentGame = game;
