@@ -129,8 +129,8 @@ PEMUConfig::PEMUConfig(c2d::Io *io, const std::string &name, int version)
     joy_grp.addOption({"JOY_RIGHT", KEY_JOY_RIGHT_DEFAULT, JOY_RIGHT})->setFlags(INPUT);
     joy_grp.addOption({"JOY_B", KEY_JOY_B_DEFAULT, JOY_B})->setFlags(INPUT);
     joy_grp.addOption({"JOY_A", KEY_JOY_A_DEFAULT, JOY_A})->setFlags(INPUT);
-    joy_grp.addOption({"JOY_X", KEY_JOY_X_DEFAULT, JOY_X})->setFlags(INPUT);
     joy_grp.addOption({"JOY_Y", KEY_JOY_Y_DEFAULT, JOY_Y})->setFlags(INPUT);
+    joy_grp.addOption({"JOY_X", KEY_JOY_X_DEFAULT, JOY_X})->setFlags(INPUT);
     joy_grp.addOption({"JOY_RT", KEY_JOY_RT_DEFAULT, JOY_RT})->setFlags(INPUT);
     joy_grp.addOption({"JOY_RB", KEY_JOY_RB_DEFAULT, JOY_RB})->setFlags(INPUT);
     joy_grp.addOption({"JOY_LT", KEY_JOY_LT_DEFAULT, JOY_LT})->setFlags(INPUT);

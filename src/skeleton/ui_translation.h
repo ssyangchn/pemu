@@ -69,7 +69,7 @@ inline std::string translateUiOptionName(const std::string &name, const std::str
     if (coreName == "PNES") {
         static const std::unordered_map<std::string, std::string> pnesNames = {
             {"JOY_A", "B 键"}, {"JOY_B", "A 键"},
-            {"JOY_X", "连发 A"}, {"JOY_Y", "连发 B"},
+            {"JOY_Y", "连发 A"}, {"JOY_X", "连发 B"},
             {"JOY_LT", "A→B"}, {"JOY_RT", "A+B"},
             {"JOY_LB", "连发 A→B"}, {"JOY_RB", "连发 A+B"}
         };
