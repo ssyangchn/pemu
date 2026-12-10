@@ -80,8 +80,13 @@ bool PNESUiEmu::onInput(c2d::Input::Player *players) {
 
 void PNESUiEmu::onUpdate() {
     static unsigned int turboCounter = 0;
-    static unsigned int comboTurboCounter[NUMGAMEPADS] = {};
-    static bool turboComboWasHeld[NUMGAMEPADS] = {};
+    static unsigned int rollFrame[NUMGAMEPADS] = {};
+    static unsigned int singleRollFrames[NUMGAMEPADS] = {};
+    static unsigned int simultaneousTurboCounter[NUMGAMEPADS] = {};
+    static unsigned int singleChordFrames[NUMGAMEPADS] = {};
+    static bool previousSingleRoll[NUMGAMEPADS] = {};
+    static bool previousSimultaneousTurbo[NUMGAMEPADS] = {};
+    static bool previousSingleChord[NUMGAMEPADS] = {};
 
     if (!isPaused()) {
         // Turbo pulse:
@@ -154,6 +159,8 @@ void PNESUiEmu::onUpdate() {
             // A = NES B
             // Y = Turbo A
             // X = Turbo B
+            // L = rolling A -> B macro; ZL = one rolling A -> B macro
+            // R = turbo A+B; ZR = one A+B pulse
 
             // Normal NES A
             cNstPads->pad[i].buttons |=
@@ -165,35 +172,68 @@ void PNESUiEmu::onUpdate() {
                 (players[i].buttons & c2d::Input::Button::A) > 0 ?
                 Nes::Core::Input::Controllers::Pad::B : 0;
 
-            const bool turboARequested =
-                (players[i].buttons & c2d::Input::Button::Y) > 0;
-            const bool turboBRequested =
-                (players[i].buttons & c2d::Input::Button::X) > 0;
-            bool turboAOn = turboOn;
-            bool turboBOn = turboOn;
+            const bool turboARequested = (players[i].buttons & c2d::Input::Button::Y) > 0;
+            const bool turboBRequested = (players[i].buttons & c2d::Input::Button::X) > 0;
+            const bool rollHeld = (players[i].buttons & c2d::Input::Button::LB) > 0;
+            const bool singleRollHeld = (players[i].buttons & c2d::Input::Button::LT) > 0;
+            const bool simultaneousTurboHeld = (players[i].buttons & c2d::Input::Button::RB) > 0;
+            const bool singleChordHeld = (players[i].buttons & c2d::Input::Button::RT) > 0;
 
-            if (turboARequested && turboBRequested) {
-                // Start with NES A, then roll into NES B. A shared turbo phase
-                // made both buttons arrive together, which some games treat as
-                // two ordinary attacks instead of a button sequence.
-                if (!turboComboWasHeld[i]) {
-                    comboTurboCounter[i] = 0;
-                }
-                const bool firstComboButton =
-                    ((comboTurboCounter[i] / turboPulse) & 1U) == 0;
-                turboAOn = firstComboButton;
-                turboBOn = !firstComboButton;
-                comboTurboCounter[i]++;
-                turboComboWasHeld[i] = true;
+            // X/Y keep their original synchronized rapid-fire behavior.
+            cNstPads->pad[i].buttons |= turboOn && turboARequested ?
+                Nes::Core::Input::Controllers::Pad::A : 0;
+            cNstPads->pad[i].buttons |= turboOn && turboBRequested ?
+                Nes::Core::Input::Controllers::Pad::B : 0;
+
+            // L: repeat a rolling A -> B sequence. Each button is held for
+            // timing_turbopulse frames, so the default is A for 2 then B for 2.
+            if (rollHeld) {
+                const bool rollA = (rollFrame[i] % (turboPulse * 2U)) < turboPulse;
+                cNstPads->pad[i].buttons |= rollA ?
+                    Nes::Core::Input::Controllers::Pad::A : Nes::Core::Input::Controllers::Pad::B;
+                rollFrame[i]++;
             } else {
-                turboComboWasHeld[i] = false;
+                rollFrame[i] = 0;
             }
 
-            // Y = Turbo NES A; X = Turbo NES B.
-            cNstPads->pad[i].buttons |= turboAOn && turboARequested ?
-                Nes::Core::Input::Controllers::Pad::A : 0;
-            cNstPads->pad[i].buttons |= turboBOn && turboBRequested ?
-                Nes::Core::Input::Controllers::Pad::B : 0;
+            // ZL: start one A -> B sequence on the press edge; holding ZL
+            // does not restart it after the sequence has completed.
+            if (singleRollHeld && !previousSingleRoll[i]) {
+                singleRollFrames[i] = turboPulse * 2U;
+            }
+            if (singleRollFrames[i] > 0) {
+                cNstPads->pad[i].buttons |= singleRollFrames[i] > turboPulse ?
+                    Nes::Core::Input::Controllers::Pad::A : Nes::Core::Input::Controllers::Pad::B;
+                singleRollFrames[i]--;
+            }
+
+            // R: repeat synchronized A+B; ZR: send one synchronized A+B pulse.
+            if (simultaneousTurboHeld && !previousSimultaneousTurbo[i]) {
+                simultaneousTurboCounter[i] = 0;
+            }
+            if (simultaneousTurboHeld) {
+                const bool chordTurboOn =
+                    ((simultaneousTurboCounter[i] / turboPulse) & 1U) == 0;
+                if (chordTurboOn) {
+                    cNstPads->pad[i].buttons |=
+                        Nes::Core::Input::Controllers::Pad::A |
+                        Nes::Core::Input::Controllers::Pad::B;
+                }
+                simultaneousTurboCounter[i]++;
+            }
+            if (singleChordHeld && !previousSingleChord[i]) {
+                singleChordFrames[i] = turboPulse;
+            }
+            if (singleChordFrames[i] > 0) {
+                cNstPads->pad[i].buttons |=
+                    Nes::Core::Input::Controllers::Pad::A |
+                    Nes::Core::Input::Controllers::Pad::B;
+                singleChordFrames[i]--;
+            }
+
+            previousSingleRoll[i] = singleRollHeld;
+            previousSimultaneousTurbo[i] = simultaneousTurboHeld;
+            previousSingleChord[i] = singleChordHeld;
 
 #endif
         }
