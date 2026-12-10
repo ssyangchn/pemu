@@ -30,7 +30,7 @@ inline std::string translateUiText(const std::string &text) {
         {"JOY_A", "A 键"}, {"JOY_B", "B 键"}, {"JOY_X", "X 键"},
         {"JOY_Y", "Y 键"}, {"JOY_LT", "左扳机键"}, {"JOY_RT", "右扳机键"},
         {"JOY_LB", "左肩键"}, {"JOY_RB", "右肩键"},
-        {"JOY_SELECT", "− 键"}, {"JOY_START", "+ 键"},
+        {"JOY_SELECT", "选择键"}, {"JOY_START", "开始键"},
         {"JOY_MENU1", "主菜单键"}, {"JOY_MENU2", "游戏菜单键"},
         {"JOY_AXIS_LX", "左摇杆横轴"}, {"JOY_AXIS_LY", "左摇杆纵轴"},
         {"JOY_AXIS_RX", "右摇杆横轴"}, {"JOY_AXIS_RY", "右摇杆纵轴"},
