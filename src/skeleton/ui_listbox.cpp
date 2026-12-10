@@ -2,6 +2,7 @@
 // Created by cpasjuste on 05/01/18.
 //
 
+#include <algorithm>
 #include "pemu.h"
 
 using namespace c2d;
@@ -113,11 +114,11 @@ void UIListBox::init(Font *font, int fontSize) {
     setFillColor(Color::GrayLight);
 
     // calculate number of lines shown
+    const float verticalInset = 2 * ui->getScaling().y;
+    const float contentHeight = getSize().y - (2 * verticalInset);
     line_height = (float) fontSize + (2 * ui->getScaling().y);
-    max_lines = (int) (getSize().y / line_height);
-    if ((float) max_lines * line_height < getSize().y) {
-        line_height = getSize().y / (float) max_lines;
-    }
+    max_lines = std::max(1, (int) (contentHeight / line_height));
+    line_height = contentHeight / (float) max_lines;
 
     // add selection rectangle (highlight)
     highlight = new RectangleShape(Vector2f(getSize().x - 2, line_height));
@@ -125,7 +126,7 @@ void UIListBox::init(Font *font, int fontSize) {
 
     // add lines of text
     for (unsigned int i = 0; i < (unsigned int) max_lines; i++) {
-        FloatRect r = {0, line_height * (float) i, getSize().x, line_height};
+        FloatRect r = {0, verticalInset + line_height * (float) i, getSize().x, line_height};
         Texture *icon = nullptr;
         /* TODO: add back icon support ?
         if (use_icons) {
