@@ -51,8 +51,11 @@ void UiEmu::addVideo(uint8_t **pixels, int *pitch,
 int UiEmu::load(const Game &game) {
     printf("UiEmu::load: name: %s, path: %s\n",
            game.path.c_str(), game.romsPath.c_str());
-    pMain->getUiStatusBox()->show(translateUiText(
-            "TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU..."));
+    std::string menuHint = translateUiText("TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU...");
+    if (pMain->getConfig()->getName() == "PNES") {
+        menuHint = "同时按住➖和➕打开模拟器菜单";
+    }
+    pMain->getUiStatusBox()->show(menuHint);
     currentGame = game;
 
     // set fps text on top

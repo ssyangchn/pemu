@@ -28,9 +28,8 @@ inline std::string translateUiText(const std::string &text) {
         {"JOY_UP", "上方向"}, {"JOY_DOWN", "下方向"},
         {"JOY_LEFT", "左方向"}, {"JOY_RIGHT", "右方向"},
         {"JOY_A", "A 键"}, {"JOY_B", "B 键"}, {"JOY_X", "X 键"},
-        {"JOY_Y", "Y 键"}, {"JOY_LT", "ZL 单次滚动 AB"},
-        {"JOY_RT", "ZR 单次 A+B"}, {"JOY_LB", "L 连发滚动 AB"},
-        {"JOY_RB", "R 连发 A+B"},
+        {"JOY_Y", "Y 键"}, {"JOY_LT", "左扳机键"}, {"JOY_RT", "右扳机键"},
+        {"JOY_LB", "左肩键"}, {"JOY_RB", "右肩键"},
         {"JOY_SELECT", "− 键"}, {"JOY_START", "+ 键"},
         {"JOY_MENU1", "主菜单键"}, {"JOY_MENU2", "游戏菜单键"},
         {"JOY_AXIS_LX", "左摇杆横轴"}, {"JOY_AXIS_LY", "左摇杆纵轴"},
@@ -45,7 +44,7 @@ inline std::string translateUiText(const std::string &text) {
         {"TRY TO KEEP INTEGER SCALING IF ASPECT RATIO IS NOT TOO DIVERGENT", "尽量使用整数缩放；画面比例可能略有变化"},
         {"KEEP GAME ASPECT RATIO - SOME SHADERS MAY NOT RENDER CORRECTLY", "保持游戏比例；部分滤镜可能无法正确显示"},
         {"FORCE INTEGER SCALING - ASPECT RATIO MAY BE WRONG BUT SHADERS WILL RENDER CORRECTLY", "强制整数缩放；画面比例可能不正确，但滤镜可正常显示"},
-        {"TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU...", "提示：同时按主菜单键和游戏菜单键打开游戏内菜单"},
+        {"TIPS: PRESS MENU1 + MENU2 BUTTONS FOR IN GAME MENU...", "提示：同时按菜单键1和菜单键2打开游戏内菜单"},
         {"OFF", "关闭"}, {"ON", "开启"}, {"ALL", "全部"},
         {"NONE", "原始大小"}, {"FIT", "适配屏幕"}, {"FULL", "拉伸全屏"},
         {"AUTO", "自动"}, {"ASPECT", "保持比例"}, {"INTEGER", "整数缩放"},
@@ -64,6 +63,22 @@ inline std::string translateUiText(const std::string &text) {
     };
     const auto it = translations.find(text);
     return it == translations.end() ? text : it->second;
+}
+
+inline std::string translateUiOptionName(const std::string &name, const std::string &coreName) {
+    if (coreName == "PNES") {
+        static const std::unordered_map<std::string, std::string> pnesNames = {
+            {"JOY_A", "B 键"}, {"JOY_B", "A 键"},
+            {"JOY_X", "连发 A"}, {"JOY_Y", "连发 B"},
+            {"JOY_LT", "A→B"}, {"JOY_RT", "A+B"},
+            {"JOY_LB", "连发 A→B"}, {"JOY_RB", "连发 A+B"}
+        };
+        const auto it = pnesNames.find(name);
+        if (it != pnesNames.end()) {
+            return it->second;
+        }
+    }
+    return translateUiText(name);
 }
 
 #endif // PEMU_UI_TRANSLATION_H

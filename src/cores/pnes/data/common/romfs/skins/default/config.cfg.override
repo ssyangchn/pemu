@@ -79,5 +79,24 @@ SKIN_CONFIG :
         outline_size = 1.5;
       };
     };
+    OPTIONS_MENU :
+    {
+      ITEMS_TEXT :
+      {
+        size = 24;
+        outline_size = 1.5;
+      };
+    };
+    STATES_MENU :
+    {
+      STATES_ITEM :
+      {
+        STATES_TEXT :
+        {
+          size = 26;
+          outline_size = 1.5;
+        };
+      };
+    };
   };
 };

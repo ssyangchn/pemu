@@ -17,6 +17,7 @@ public:
         Font *font = pMain->getSkin()->getFont();
 
         p_name = new Text("OPTION NAME", m_textGroup.size, font);
+        p_name->setStyle(Text::Bold);
         p_name->setFillColor(m_textGroup.color);
         p_name->setOutlineThickness(m_textGroup.outlineSize);
         p_name->setOutlineColor(m_textGroup.outlineColor);
@@ -26,6 +27,7 @@ public:
         MenuLine::add(p_name);
 
         p_value = new Text("OPTION VALUE", m_textGroup.size, font);
+        p_value->setStyle(Text::Bold);
         p_value->setFillColor(m_textGroup.color);
         p_value->setOutlineThickness(m_textGroup.outlineSize);
         p_value->setOutlineColor(m_textGroup.outlineColor);
@@ -48,7 +50,7 @@ public:
         // reset
         setVisibility(Visibility::Visible);
         p_sprite->setVisibility(Visibility::Hidden);
-        p_name->setString(translateUiText(name));
+        p_name->setString(translateUiOptionName(name, pMain->getConfig()->getName()));
         p_value->setVisibility(Visibility::Visible);
         setFillColor(Color::Transparent);
 

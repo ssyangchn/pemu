@@ -14,7 +14,8 @@ UiStatusBox::UiStatusBox(UiMain *m)
     SkinnedRectangle::setCornerPointCount(8);
 
     text = new Text(translateUiText("TIPS:"), (int) (getSize().y * 0.65f), main->getSkin()->getFont());
-    text->setOutlineThickness(1.0f);
+    text->setStyle(Text::Bold);
+    text->setOutlineThickness(1.5f);
     text->setOrigin(Origin::Left);
     text->setPosition(6 * main->getScaling().x, getSize().y / 2);
     text->setFillColor(SkinnedRectangle::getOutlineColor());

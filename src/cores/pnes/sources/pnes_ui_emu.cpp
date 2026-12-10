@@ -185,25 +185,34 @@ void PNESUiEmu::onUpdate() {
             cNstPads->pad[i].buttons |= turboOn && turboBRequested ?
                 Nes::Core::Input::Controllers::Pad::B : 0;
 
-            // L: repeat a rolling A -> B sequence. Each button is held for
-            // timing_turbopulse frames, so the default is A for 2 then B for 2.
+            // L: repeat a rolling A -> B sequence. Add a release frame between
+            // buttons and a two-frame release before repeating the sequence.
             if (rollHeld) {
-                const bool rollA = (rollFrame[i] % (turboPulse * 2U)) < turboPulse;
-                cNstPads->pad[i].buttons |= rollA ?
-                    Nes::Core::Input::Controllers::Pad::A : Nes::Core::Input::Controllers::Pad::B;
+                const unsigned int rollPeriod = turboPulse * 3U + 1U;
+                const unsigned int rollPhase = rollFrame[i] % rollPeriod;
+                if (rollPhase < turboPulse) {
+                    cNstPads->pad[i].buttons |= Nes::Core::Input::Controllers::Pad::A;
+                } else if (rollPhase > turboPulse && rollPhase <= turboPulse * 2U) {
+                    cNstPads->pad[i].buttons |= Nes::Core::Input::Controllers::Pad::B;
+                }
                 rollFrame[i]++;
             } else {
                 rollFrame[i] = 0;
             }
 
-            // ZL: start one A -> B sequence on the press edge; holding ZL
-            // does not restart it after the sequence has completed.
+            // ZL: start one A -> B sequence on the press edge, with the same
+            // release frame between buttons. Holding ZL does not repeat it.
             if (singleRollHeld && !previousSingleRoll[i]) {
-                singleRollFrames[i] = turboPulse * 2U;
+                singleRollFrames[i] = turboPulse * 3U + 1U;
             }
             if (singleRollFrames[i] > 0) {
-                cNstPads->pad[i].buttons |= singleRollFrames[i] > turboPulse ?
-                    Nes::Core::Input::Controllers::Pad::A : Nes::Core::Input::Controllers::Pad::B;
+                const unsigned int singleRollPhase =
+                    turboPulse * 3U + 1U - singleRollFrames[i];
+                if (singleRollPhase < turboPulse) {
+                    cNstPads->pad[i].buttons |= Nes::Core::Input::Controllers::Pad::A;
+                } else if (singleRollPhase > turboPulse && singleRollPhase <= turboPulse * 2U) {
+                    cNstPads->pad[i].buttons |= Nes::Core::Input::Controllers::Pad::B;
+                }
                 singleRollFrames[i]--;
             }
 
