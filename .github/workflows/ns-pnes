@@ -1,4 +1,4 @@
-name: switch-release
+name: ns-pnes
 
 on:
   push:
