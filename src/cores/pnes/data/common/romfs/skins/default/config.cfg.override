@@ -18,7 +18,7 @@ SKIN_CONFIG :
     color13 = [ 193, 18, 28, 255 ];    // MAIN > ROM_LIST > outline_color
     color14 = [ 180, 180, 180, 255 ];      // MAIN > ROM_LIST > TITLE_TEXT > color
     color15 = [ 193, 18, 28, 255 ];    // MAIN > ROM_LIST > TITLE_TEXT > outline_color
-    color16 = [ 180, 180, 180, 255 ];    // MAIN > ROM_LIST > TEXT > color
+    color16 = [ 210, 210, 210, 255 ];    // MAIN > ROM_LIST > TEXT > color
     color17 = [ 220, 18, 28, 255 ];     // MAIN > ROM_LIST > TEXT > color_missing
     color18 = [ 0, 0, 0, 255 ];         // MAIN > ROM_LIST > TEXT > outline_color
     color19 = [ 48, 110, 255, 255 ];      // MAIN > ROM_IMAGE > color
@@ -54,7 +54,29 @@ SKIN_CONFIG :
     {
       TEXT :
       {
+        size = 28;
+        outline_size = 1.5;
         highlight_use_text_color = 0;
+      };
+    };
+    ROM_INFOS :
+    {
+      SYSTEM_TEXT : { outline_size = 1.5; };
+      DEVELOPER_TEXT : { outline_size = 1.5; };
+      EDITOR_TEXT : { outline_size = 1.5; };
+      DATE_TEXT : { outline_size = 1.5; };
+      GENRE_TEXT : { outline_size = 1.5; };
+      PLAYERS_TEXT : { outline_size = 1.5; };
+      RATING_TEXT : { outline_size = 1.5; };
+      CLONEOF_TEXT : { outline_size = 1.5; };
+      FILENAME_TEXT : { outline_size = 1.5; };
+    };
+    ROM_SYNOPSIS :
+    {
+      TEXT :
+      {
+        size = 24;
+        outline_size = 1.5;
       };
     };
   };
