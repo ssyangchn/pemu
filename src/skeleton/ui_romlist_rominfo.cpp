@@ -82,7 +82,9 @@ UIRomInfo::UIRomInfo(UiMain *u, UIRomList *uiRList, Font *fnt, int fntSize)
         synoText = new Text("", (unsigned int) fontSize, font);
         main->getSkin()->loadText(synoText, synopsisTree);
 
-        const float lineGap = std::max(2.0f, (float) synoText->getCharacterSize() * 0.12f);
+        // Keep wrapped descriptions readable, especially with CJK glyphs that
+        // visually fill the whole line box.
+        const float lineGap = std::max(4.0f, (float) synoText->getCharacterSize() * 0.30f);
         const float lineHeight = font->getLineSpacing(synoText->getCharacterSize()) + lineGap;
         const size_t visibleLineCount = std::max<size_t>(1,
                 (size_t) std::floor(synopsisTextGroup.rect.height / lineHeight));

@@ -30,7 +30,7 @@ UiHelp::UiHelp(UiMain *ui) : SkinnedRectangle(ui, {"MAIN", "HELP"}) {
         button2 = ui->getConfig()->getOption(PEMUConfig::OptId::JOY_START)->getInteger();
         pos = addItem(true, font,
                       {ui->getSkin()->getButton(button1), ui->getSkin()->getButton(button2)},
-                      "SCROLL TEXT", {pos + 12, getSize().y / 2});
+                      "SCROLL SYNOPSIS", {pos + 12, getSize().y / 2});
     }
 
     if (ui->getSize().x > 640) {
