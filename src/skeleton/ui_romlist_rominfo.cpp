@@ -3,6 +3,59 @@
 //
 
 #include "pemu.h"
+#include "cross2d/skeleton/sfml/Utf.hpp"
+
+namespace {
+
+    std::string wrapSynopsis(const std::string &text, c2d::Font *font, unsigned int characterSize,
+                             float maxWidth, float scaleX) {
+        if (font == nullptr || maxWidth <= 0 || scaleX <= 0) {
+            return text;
+        }
+
+        std::string wrapped;
+        wrapped.reserve(text.size() + (text.size() / 24));
+        float lineWidth = 0;
+        Uint32 previous = 0;
+
+        auto current = text.begin();
+        auto end = text.end();
+        while (current < end) {
+            auto characterStart = current;
+            Uint32 character = 0;
+            current = c2d::Utf<8>::decode(current, end, character);
+
+            if (character == '\n') {
+                wrapped.append(characterStart, current);
+                lineWidth = 0;
+                previous = 0;
+                continue;
+            }
+
+            const c2d::Glyph &glyph = font->getGlyph(character, characterSize, false);
+            float advance = font->getKerning(previous, character, characterSize, false) + glyph.advance;
+            if (character == '\t') {
+                advance = font->getGlyph(' ', characterSize, false).advance * 4;
+            }
+
+            if (lineWidth > 0 && (lineWidth + advance) * scaleX > maxWidth) {
+                wrapped.push_back('\n');
+                lineWidth = 0;
+                previous = 0;
+                if (character == ' ' || character == '\t') {
+                    continue;
+                }
+                advance = font->getKerning(0, character, characterSize, false) + glyph.advance;
+            }
+
+            wrapped.append(characterStart, current);
+            lineWidth += advance;
+            previous = character;
+        }
+
+        return wrapped;
+    }
+}
 
 UIRomInfo::UIRomInfo(UiMain *u, UIRomList *uiRList, Font *fnt, int fntSize)
         : Rectangle(u->getSize()) {
@@ -17,6 +70,7 @@ UIRomInfo::UIRomInfo(UiMain *u, UIRomList *uiRList, Font *fnt, int fntSize)
     if (main->getSkin()->loadRectangleShape(synoBox, {"MAIN", "ROM_SYNOPSIS"})) {
         synoText = new Text("", (unsigned int) fontSize, font);
         main->getSkin()->loadText(synoText, {"MAIN", "ROM_SYNOPSIS", "TEXT"});
+        synoText->setOverflow(Text::Overflow::Clamp);
         synoBox->add(synoText);
         Rectangle::add(synoBox);
     } else {
@@ -162,7 +216,9 @@ void UIRomInfo::load(const Game &game) {
         showText(ratingText, "Rating: " + std::to_string(game.rating));
         showText(cloneofText, "Clone Of: " + (game.cloneOf.empty() ? "NONE" : game.cloneOf));
         showText(filenameText, "File: " + game.path);
-        showText(synoText, game.synopsis);
+        const auto synopsisText = main->getSkin()->getText({"MAIN", "ROM_SYNOPSIS", "TEXT"});
+        showText(synoText, wrapSynopsis(game.synopsis, font, synoText->getCharacterSize(),
+                                        synopsisText.rect.width, synoText->getScale().x));
     }
 }
 
