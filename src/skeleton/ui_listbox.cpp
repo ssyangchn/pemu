@@ -139,8 +139,6 @@ void UIListBox::init(Font *font, int fontSize) {
 }
 
 void UIListBox::updateLines() {
-    bool useZipName = ui->getConfig()->getOption(PEMUConfig::OptId::UI_SHOW_ZIP_NAMES)->getInteger();
-
     for (unsigned int i = 0; i < (unsigned int) max_lines; i++) {
         if (file_index + i >= games.size()) {
             lines[i]->setVisibility(Visibility::Hidden);
@@ -148,7 +146,7 @@ void UIListBox::updateLines() {
             // set file
             Game game = games[file_index + i];
             lines[i]->setVisibility(Visibility::Visible);
-            lines[i]->setString(useZipName ? Utility::removeExt(game.path) : game.name);
+            lines[i]->setString(game.name.empty() ? Utility::removeExt(game.path) : game.name);
             // TODO: ICON
             //lines[i]->setIcon(file->icon);
             lines[i]->setColor(game.available ? colorAvailable : colorMissing);

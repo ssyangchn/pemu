@@ -21,6 +21,8 @@ public:
 
     void hideText(c2d::Text *text);
 
+    void scrollSynopsis(int direction);
+
     bool loadVideo(const ss_api::Game &game);
 
     bool loadTexture(const ss_api::Game &game);
@@ -35,6 +37,9 @@ public:
     //
     c2d::RectangleShape *synoBox = nullptr;
     c2d::Text *synoText = nullptr;
+    std::vector<c2d::Text *> synopsisRows;
+    std::vector<std::string> synopsisLines;
+    size_t synopsisOffset = 0;
     //
     c2d::RectangleShape *previewBox = nullptr;
     //

@@ -189,8 +189,7 @@ void UIRomList::filterRomList() {
 }
 
 void UIRomList::sortRomList() {
-    bool byZipName = pMain->getConfig()->get(PEMUConfig::OptId::UI_SHOW_ZIP_NAMES)->getInteger();
-    mGameList.sortAlpha(byZipName);
+    mGameList.sortAlpha(false);
 }
 
 void UIRomList::setVideoSnapDelay(int delay) {
@@ -230,7 +229,11 @@ bool UIRomList::onInput(c2d::Input::Player *players) {
     }
 
     unsigned int buttons = players[0].buttons;
-    if (buttons & Input::Button::Up) {
+    if (buttons & Input::Button::Select) {
+        pRomInfo->scrollSynopsis(-1);
+    } else if (buttons & Input::Button::Start) {
+        pRomInfo->scrollSynopsis(1);
+    } else if (buttons & Input::Button::Up) {
         pListBox->up();
         pRomInfo->load();
         mTimerLoadInfoDone = 0;

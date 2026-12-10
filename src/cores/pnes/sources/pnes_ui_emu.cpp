@@ -83,13 +83,13 @@ void PNESUiEmu::onUpdate() {
 
     if (!isPaused()) {
         // Turbo pulse:
-        // timing_turbopulse = 3 means:
-        // 3 frames ON, 3 frames OFF.
-        // NTSC 60 fps -> about 10 presses/sec.
-        // PAL  50 fps -> about 8.3 presses/sec.
+        // timing_turbopulse = 2 means:
+        // 2 frames ON, 2 frames OFF.
+        // NTSC 60 fps -> about 15 presses/sec.
+        // PAL  50 fps -> about 12.5 presses/sec.
         const unsigned int turboPulse =
             conf.timing_turbopulse > 0 ?
-            static_cast<unsigned int>(conf.timing_turbopulse) : 3U;
+            static_cast<unsigned int>(conf.timing_turbopulse) : 2U;
 
         const bool turboOn =
             ((turboCounter / turboPulse) & 1U) == 0;
@@ -403,8 +403,8 @@ void PNESUiEmu::nestopia_config_init() {
     conf.timing_ffspeed = 3;
 
     // Turbo:
-    // 3 frames ON + 3 frames OFF
-    conf.timing_turbopulse = 3;
+    // 2 frames ON + 2 frames OFF
+    conf.timing_turbopulse = 2;
 
     // Misc
     conf.misc_default_system = 0;

@@ -4,17 +4,21 @@
 
 #include "pemu.h"
 #include "cross2d/skeleton/sfml/Utf.hpp"
+#include <algorithm>
+#include <cmath>
+#include <utility>
 
 namespace {
 
-    std::string wrapSynopsis(const std::string &text, c2d::Font *font, unsigned int characterSize,
-                             float maxWidth, float scaleX) {
+    std::vector<std::string> wrapSynopsis(const std::string &text, c2d::Font *font,
+                                          unsigned int characterSize, float maxWidth, float scaleX) {
         if (font == nullptr || maxWidth <= 0 || scaleX <= 0) {
-            return text;
+            return {text};
         }
 
-        std::string wrapped;
-        wrapped.reserve(text.size() + (text.size() / 24));
+        std::vector<std::string> lines;
+        std::string line;
+        line.reserve(text.size());
         float lineWidth = 0;
         Uint32 previous = 0;
 
@@ -26,7 +30,8 @@ namespace {
             current = c2d::Utf<8>::decode(current, end, character);
 
             if (character == '\n') {
-                wrapped.append(characterStart, current);
+                lines.emplace_back(std::move(line));
+                line.clear();
                 lineWidth = 0;
                 previous = 0;
                 continue;
@@ -39,7 +44,8 @@ namespace {
             }
 
             if (lineWidth > 0 && (lineWidth + advance) * scaleX > maxWidth) {
-                wrapped.push_back('\n');
+                lines.emplace_back(std::move(line));
+                line.clear();
                 lineWidth = 0;
                 previous = 0;
                 if (character == ' ' || character == '\t') {
@@ -48,12 +54,15 @@ namespace {
                 advance = font->getKerning(0, character, characterSize, false) + glyph.advance;
             }
 
-            wrapped.append(characterStart, current);
+            line.append(characterStart, current);
             lineWidth += advance;
             previous = character;
         }
 
-        return wrapped;
+        if (!line.empty() || lines.empty() || (!text.empty() && text.back() == '\n')) {
+            lines.emplace_back(std::move(line));
+        }
+        return lines;
     }
 }
 
@@ -68,10 +77,27 @@ UIRomInfo::UIRomInfo(UiMain *u, UIRomList *uiRList, Font *fnt, int fntSize)
     // synopsis box
     synoBox = new RectangleShape({16, 16});
     if (main->getSkin()->loadRectangleShape(synoBox, {"MAIN", "ROM_SYNOPSIS"})) {
+        const std::vector<std::string> synopsisTree = {"MAIN", "ROM_SYNOPSIS", "TEXT"};
+        const auto synopsisTextGroup = main->getSkin()->getText(synopsisTree);
         synoText = new Text("", (unsigned int) fontSize, font);
-        main->getSkin()->loadText(synoText, {"MAIN", "ROM_SYNOPSIS", "TEXT"});
-        synoText->setOverflow(Text::Overflow::Clamp);
-        synoBox->add(synoText);
+        main->getSkin()->loadText(synoText, synopsisTree);
+
+        const float lineGap = std::max(2.0f, (float) synoText->getCharacterSize() * 0.12f);
+        const float lineHeight = font->getLineSpacing(synoText->getCharacterSize()) + lineGap;
+        const size_t visibleLineCount = std::max<size_t>(1,
+                (size_t) std::floor(synopsisTextGroup.rect.height / lineHeight));
+        for (size_t i = 0; i < visibleLineCount; i++) {
+            Text *row = i == 0 ? synoText : new Text("", synoText->getCharacterSize(), font);
+            if (i > 0) {
+                main->getSkin()->loadText(row, synopsisTree);
+            }
+            row->setOverflow(Text::Overflow::Clamp);
+            row->setSizeMax(synopsisTextGroup.rect.width, lineHeight);
+            row->setPosition(synopsisTextGroup.rect.left,
+                             synopsisTextGroup.rect.top + (float) i * lineHeight);
+            synoBox->add(row);
+            synopsisRows.push_back(row);
+        }
         Rectangle::add(synoBox);
     } else {
         delete (synoBox);
@@ -133,6 +159,30 @@ void UIRomInfo::hideText(Text *text) {
     if (text != nullptr) {
         text->setVisibility(Visibility::Hidden);
         text->setString("");
+    }
+}
+
+void UIRomInfo::scrollSynopsis(int direction) {
+    if (synopsisRows.empty()) {
+        return;
+    }
+
+    const size_t maxOffset = synopsisLines.size() > synopsisRows.size() ?
+                             synopsisLines.size() - synopsisRows.size() : 0;
+    if (direction < 0 && synopsisOffset > 0) {
+        synopsisOffset--;
+    } else if (direction > 0 && synopsisOffset < maxOffset) {
+        synopsisOffset++;
+    }
+
+    for (size_t i = 0; i < synopsisRows.size(); i++) {
+        if (synopsisOffset + i < synopsisLines.size()) {
+            synopsisRows[i]->setString(synopsisLines[synopsisOffset + i]);
+            synopsisRows[i]->setVisibility(Visibility::Visible);
+        } else {
+            synopsisRows[i]->setString("");
+            synopsisRows[i]->setVisibility(Visibility::Hidden);
+        }
     }
 }
 
@@ -198,7 +248,9 @@ void UIRomInfo::load(const Game &game) {
         hideText(ratingText);
         hideText(cloneofText);
         hideText(filenameText);
-        hideText(synoText);
+        synopsisLines.clear();
+        synopsisOffset = 0;
+        scrollSynopsis(0);
 #if __MPV__
         mpvTexture->setVisibility(Visibility::Hidden, true);
         mpv->stop();
@@ -217,8 +269,10 @@ void UIRomInfo::load(const Game &game) {
         showText(cloneofText, "Clone Of: " + (game.cloneOf.empty() ? "NONE" : game.cloneOf));
         showText(filenameText, "File: " + game.path);
         const auto synopsisText = main->getSkin()->getText({"MAIN", "ROM_SYNOPSIS", "TEXT"});
-        showText(synoText, wrapSynopsis(game.synopsis, font, synoText->getCharacterSize(),
-                                        synopsisText.rect.width, synoText->getScale().x));
+        synopsisLines = wrapSynopsis(game.synopsis, font, synoText->getCharacterSize(),
+                                     synopsisText.rect.width, synoText->getScale().x);
+        synopsisOffset = 0;
+        scrollSynopsis(0);
     }
 }
 
