@@ -50,3 +50,8 @@ jobs:
         with:
           files: '*.nro'
           token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pnes-switch
+          path: pnes.nro
