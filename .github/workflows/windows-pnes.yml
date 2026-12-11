@@ -59,7 +59,13 @@ jobs:
         run: |
           cd $GITHUB_WORKSPACE/cmake-build
           make pnes_windows_release
-          mv *.zip $GITHUB_WORKSPACE
+          ZIP_FILE=$(ls *.zip | head -n 1)
+          mkdir -p pkg_tmp
+          unzip -q "$ZIP_FILE" -d pkg_tmp
+          TARGET_DIR=$(find pkg_tmp -name "pnes.exe" -exec dirname {} \; | head -n 1)
+          ldd "$TARGET_DIR/pnes.exe" | grep -i '/ucrt64/bin/' | awk '{print $3}' | xargs -r -I{} cp -u "{}" "$TARGET_DIR/"
+          rm -f "$ZIP_FILE"
+          (cd pkg_tmp && zip -rq "$GITHUB_WORKSPACE/$ZIP_FILE" .)
 
 
       #- name: Build pgba
