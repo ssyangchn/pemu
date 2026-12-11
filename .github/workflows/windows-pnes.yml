@@ -1,4 +1,4 @@
-name: windows-release
+name: windows-pnes
 
 on:
   push:
@@ -55,3 +55,9 @@ jobs:
         with:
           files: '*.zip'
           token: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pnes-windows
+          path: ${{ github.workspace }}/*.zip
