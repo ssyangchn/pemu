@@ -83,10 +83,8 @@ void PNESUiEmu::onUpdate() {
     static unsigned int rollFrame[NUMGAMEPADS] = {};
     static unsigned int singleRollFrames[NUMGAMEPADS] = {};
     static unsigned int simultaneousTurboCounter[NUMGAMEPADS] = {};
-    static unsigned int singleChordFrames[NUMGAMEPADS] = {};
     static bool previousSingleRoll[NUMGAMEPADS] = {};
     static bool previousSimultaneousTurbo[NUMGAMEPADS] = {};
-    static bool previousSingleChord[NUMGAMEPADS] = {};
 
     if (!isPaused()) {
         // Turbo pulse:
@@ -216,7 +214,7 @@ void PNESUiEmu::onUpdate() {
                 singleRollFrames[i]--;
             }
 
-            // R: repeat synchronized A+B; ZR: send one synchronized A+B pulse.
+            // R: repeat synchronized A+B; ZR: hold A+B until released.
             if (simultaneousTurboHeld && !previousSimultaneousTurbo[i]) {
                 simultaneousTurboCounter[i] = 0;
             }
@@ -230,19 +228,14 @@ void PNESUiEmu::onUpdate() {
                 }
                 simultaneousTurboCounter[i]++;
             }
-            if (singleChordHeld && !previousSingleChord[i]) {
-                singleChordFrames[i] = turboPulse;
-            }
-            if (singleChordFrames[i] > 0) {
+            if (singleChordHeld) {
                 cNstPads->pad[i].buttons |=
                     Nes::Core::Input::Controllers::Pad::A |
                     Nes::Core::Input::Controllers::Pad::B;
-                singleChordFrames[i]--;
             }
 
             previousSingleRoll[i] = singleRollHeld;
             previousSimultaneousTurbo[i] = simultaneousTurboHeld;
-            previousSingleChord[i] = singleChordHeld;
 
 #endif
         }
