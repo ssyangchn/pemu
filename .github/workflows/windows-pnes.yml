@@ -53,7 +53,8 @@ jobs:
           cmake -G "MSYS Makefiles" \
             -DPLATFORM_WINDOWS=ON \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_EXE_LINKER_FLAGS="$CURL_STATIC_LIBS" ..
+            -DCMAKE_CXX_STANDARD_LIBRARIES="$CURL_STATIC_LIBS" \
+            -DCMAKE_C_STANDARD_LIBRARIES="$CURL_STATIC_LIBS" ..
       - name: Build pnes
         run: |
           cd $GITHUB_WORKSPACE/cmake-build
