@@ -278,10 +278,6 @@ void UIRomInfo::load(const Game &game) {
         hideText(ratingText);
         hideText(cloneofText);
         hideText(filenameText);
-        synopsisLines.clear();
-        synopsisOffset = 0;
-        updateSynopsisRows();
-        synopsisScrollClock.restart();
 #if __MPV__
         mpvTexture->setVisibility(Visibility::Hidden, true);
         mpv->stop();
@@ -300,6 +296,11 @@ void UIRomInfo::load(const Game &game) {
         showText(cloneofText, translateUiText("Clone Of: ") +
                               (game.cloneOf.empty() ? std::string("无") : game.cloneOf));
         showText(filenameText, translateUiText("File: ") + game.path);
+    }
+
+    // Descriptions from gamelist.xml are useful even when the entry has no
+    // ScreenScraper/database ID.
+    if (synoText) {
         const auto synopsisText = main->getSkin()->getText({"MAIN", "ROM_SYNOPSIS", "TEXT"});
         synopsisLines = wrapSynopsis(game.synopsis, font, synoText->getCharacterSize(),
                                      synopsisText.rect.width, synoText->getScale().x);
