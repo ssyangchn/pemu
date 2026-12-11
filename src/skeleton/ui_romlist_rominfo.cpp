@@ -26,12 +26,28 @@ namespace {
         auto current = text.begin();
         auto end = text.end();
         while (current < end) {
+            if (*current == '\\' && current + 1 < end && *(current + 1) == 'n') {
+                current += 2;
+                if (line.find_first_not_of(" \t\r") != std::string::npos) {
+                    lines.emplace_back(std::move(line));
+                }
+                line.clear();
+                lineWidth = 0;
+                previous = 0;
+                continue;
+            }
+
             auto characterStart = current;
             Uint32 character = 0;
             current = c2d::Utf<8>::decode(current, end, character);
 
-            if (character == '\n') {
-                lines.emplace_back(std::move(line));
+            if (character == '\n' || character == '\r') {
+                if (character == '\r' && current < end && *current == '\n') {
+                    ++current;
+                }
+                if (line.find_first_not_of(" \t\r") != std::string::npos) {
+                    lines.emplace_back(std::move(line));
+                }
                 line.clear();
                 lineWidth = 0;
                 previous = 0;
@@ -60,7 +76,7 @@ namespace {
             previous = character;
         }
 
-        if (!line.empty() || lines.empty() || (!text.empty() && text.back() == '\n')) {
+        if (line.find_first_not_of(" \t\r") != std::string::npos || lines.empty()) {
             lines.emplace_back(std::move(line));
         }
         return lines;
