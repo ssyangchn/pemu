@@ -49,12 +49,12 @@ jobs:
         run: |
           cd $GITHUB_WORKSPACE
           mkdir cmake-build && cd cmake-build
-          CURL_STATIC_LIBS=$(pkg-config --static --libs libcurl)
+          EXTRA_LIBS="$(pkg-config --static --libs libcurl libarchive sdl2) -lxmllite -luuid -lole32 -loleaut32 -lshell32 -lcomdlg32 -ladvapi32 -lwinmm -limm32 -lversion -lsetupapi"
           cmake -G "MSYS Makefiles" \
             -DPLATFORM_WINDOWS=ON \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_CXX_STANDARD_LIBRARIES="$CURL_STATIC_LIBS" \
-            -DCMAKE_C_STANDARD_LIBRARIES="$CURL_STATIC_LIBS" ..
+            -DCMAKE_CXX_STANDARD_LIBRARIES="$EXTRA_LIBS" \
+            -DCMAKE_C_STANDARD_LIBRARIES="$EXTRA_LIBS" ..
       - name: Build pnes
         run: |
           cd $GITHUB_WORKSPACE/cmake-build
