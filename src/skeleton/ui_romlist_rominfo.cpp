@@ -26,6 +26,13 @@ namespace {
         auto current = text.begin();
         auto end = text.end();
         while (current < end) {
+            // Some gamelist descriptions use a trailing backslash to continue
+            // onto the next physical line. Ignore it before handling CR/LF.
+            if (*current == '\\' && current + 1 < end &&
+                (*(current + 1) == '\r' || *(current + 1) == '\n')) {
+                ++current;
+            }
+
             if (*current == '\\' && current + 1 < end && *(current + 1) == 'n') {
                 current += 2;
                 if (line.find_first_not_of(" \t\r") != std::string::npos) {
